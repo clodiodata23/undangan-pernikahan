@@ -8,47 +8,48 @@ $$('.intro-screen>*,.hero-content>*').forEach(e => e.style.setProperty('--i', [.
    Prioritas 2: musik romantis ala music-box yang dibuat langsung oleh browser. */
 const FILE = 'music/lagu.mp3';
 const f = m => 440 * 2 ** ((m - 69) / 12);
-const BEAT = 60 / 68;
-const CH = [[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]];            // C - Am - F - G
-const ME = [[[0,76,1.5],[1.5,79,.5],[2,76,1],[3,74,1]], [[0,72,1.5],[1.5,76,.5],[2,81,1.5],[3.5,79,.5]],
-            [[0,77,1.5],[1.5,76,.5],[2,72,1],[3,74,1]], [[0,74,1],[1,71,1],[2,79,2]]];
+const BEAT = 60 / 56;                                   // tempo pelan & anggun
+const BASS = [50,45,47,42,43,50,43,45];                 // D A Bm F#m G D G A  (progresi Canon in D)
+const TRI = [[62,66,69],[61,64,69],[62,66,71],[61,66,69],[62,67,71],[62,66,69],[62,67,71],[61,64,69]];
+const MEL1 = [78,76,74,73,71,69,71,73];
+const MEL2 = [[78,81],[76,81],[74,78],[73,78],[71,74],[74,78],[71,74],[73,76]];
 let ctx, master, timer, next = 0, bar = 0, audio, mode = '', playing = false, wasPlaying = false;
 
 function setup() {
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain(); master.gain.value = 0;
   const comp = ctx.createDynamicsCompressor(), verb = ctx.createConvolver(), wet = ctx.createGain();
-  const len = ctx.sampleRate * 3, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  const len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.5; }
   verb.buffer = buf; wet.gain.value = .6;
   master.connect(comp); master.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(ctx.destination);
 }
-function pluck(t, m, v, d) {
-  [[1,'sine',1],[2,'sine',.25],[3,'triangle',.08]].forEach(([k, ty, a]) => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = ty; o.frequency.value = f(m) * k;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .01);
-    g.gain.exponentialRampToValueAtTime(.0001, t + d / Math.sqrt(k));
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .1);
+function note(t, m, v, d, pan = 0) {                     // piano lembut
+  const f0 = f(m), o = ctx.createGain(), lp = ctx.createBiquadFilter(), p = ctx.createStereoPanner();
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(9000, f0 * 10), t); lp.frequency.exponentialRampToValueAtTime(f0 * 2 + 300, t + d);
+  o.gain.setValueAtTime(0, t); o.gain.linearRampToValueAtTime(v, t + .008); o.gain.exponentialRampToValueAtTime(.0001, t + d);
+  p.pan.value = pan; lp.connect(o); o.connect(p); p.connect(master);
+  [[1,'triangle',1],[2,'sine',.35],[3,'sine',.12],[4,'sine',.05]].forEach(([k, ty, a]) => {
+    const s = ctx.createOscillator(), h = ctx.createGain(); s.type = ty; s.frequency.value = f0 * k * (k > 1 ? 1.0004 : 1);
+    h.gain.value = a; s.connect(h); h.connect(lp); s.start(t); s.stop(t + d + .1);
   });
 }
-function pad(t, m, d, v) {
-  [-6, 6].forEach(c => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'triangle'; o.frequency.value = f(m); o.detune.value = c;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 1.2);
-    g.gain.setValueAtTime(v, t + d - .2); g.gain.linearRampToValueAtTime(0, t + d + 1.5);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 1.6);
-  });
+function str(t, m, d, v) {                               // pad string hangat
+  const lp = ctx.createBiquadFilter(), g = ctx.createGain(); lp.type = 'lowpass'; lp.frequency.value = 1100;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 1.6); g.gain.setValueAtTime(v, t + d - .3); g.gain.linearRampToValueAtTime(0, t + d + 1.8);
+  lp.connect(g); g.connect(master);
+  [-9, 0, 9].forEach(c => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f(m); o.detune.value = c; o.connect(lp); o.start(t); o.stop(t + d + 1.9); });
 }
 function sched() {
   while (next < ctx.currentTime + 1.5) {
-    const t = next, c = CH[bar % 4];
-    c.forEach((m, i) => pad(t, m, 4 * BEAT, i ? .03 : .05));
-    pluck(t, c[0], .24, 3); pluck(t + 2 * BEAT, c[0] + 12, .1, 2);
-    [1,2,3,2,1,2,3,2].forEach((k, i) => pluck(t + i * BEAT / 2, c[k], .07, 1.4));
-    ME[bar % 4].forEach(([b, m, d]) => pluck(t + b * BEAT, m, .17, 2.6));
-    next += 4 * BEAT; bar++;
+    const t = next, i = bar % 8, cy = (bar / 8 | 0) % 4, T = TRI[i], C = 2 * BEAT;
+    note(t, BASS[i], .32, C * 1.7, -.1);
+    if (cy > 0) T.forEach(m => str(t, m - 12, C, .018));
+    (cy === 3 ? [0, 2] : [0, 1, 2, 1]).forEach((k, j, a) => note(t + j * C / a.length, T[k], .06, 1.7, -.25));
+    if (cy === 1) MEL2[i].forEach((m, k) => note(t + k * BEAT, m, .15, BEAT * 2.2, .15));
+    else if (cy === 3) { if (i % 2 === 0) note(t, MEL1[i], .1, C * 1.8, .15); }
+    else { note(t, MEL1[i], .16, C * 1.9, .15); if (cy === 2) note(t, MEL1[i] + 12, .05, C * 1.5, .3); }
+    next += C; bar++;
   }
 }
 function synthOn() {
@@ -86,7 +87,7 @@ document.addEventListener('visibilitychange', () => {
 
 /* ================= KELOPAK BUNGA ================= */
 let P = [], W, H, g;
-const cols = ['#f4c6cc', '#e9a9b6', '#f8dfe0', '#e9c98a'];
+const cols = ['#f3c9cf', '#ebb7c0', '#f4dfc6', '#e6c88e'];
 const mk = (x, y, b) => ({ x, y, b: !!b, r: 6 + Math.random() * 9, a: Math.random() * 6.28, va: (Math.random() - .5) * .04, s: Math.random() * 6.28,
   vx: b ? (Math.random() - .5) * 9 : (Math.random() - .3) * .8, vy: b ? -Math.random() * 9 - 2 : .6 + Math.random() * 1.1,
   c: cols[Math.random() * 4 | 0], o: .55 + Math.random() * .4 });
