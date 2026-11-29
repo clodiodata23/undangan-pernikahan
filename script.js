@@ -3,9 +3,9 @@
 // =============================================
 const weddingData = {
   bride: "Feby",
-  groom: "Jhon",
+  groom: "Jerry",
   brideFull: "Feby [Nama Belakang]",
-  groomFull: "Jhon [Nama Belakang]",
+  groomFull: "Jerry [Nama Belakang]",
   brideParents: "Bapak [Nama Ayah] & Ibu [Nama Ibu]",
   groomParents: "Bapak [Nama Ayah] & Ibu [Nama Ibu]",
   dateLabel: "Rabu, 17 Februari 2027",
@@ -73,6 +73,6 @@ document.getElementById("rsvpForm").addEventListener("submit", (event) => {
   const name = document.getElementById("rsvpName").value.trim();
   const status = document.getElementById("rsvpStatus").value;
   const message = document.getElementById("rsvpMessage").value.trim();
-  const body = `Konfirmasi Undangan Feby & Jhon%0A nama: ${encodeURIComponent(name)}%0A Kehadiran: ${encodeURIComponent(status)}%0A Ucapan: ${encodeURIComponent(message)}`;
+  const body = `Konfirmasi Undangan Feby & Jerrt%0A nama: ${encodeURIComponent(name)}%0A Kehadiran: ${encodeURIComponent(status)}%0A Ucapan: ${encodeURIComponent(message)}`;
   window.open(`https://wa.me/${weddingData.whatsappNumber}?text=${body}`, "_blank");
 });
