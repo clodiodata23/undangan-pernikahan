@@ -1,4 +1,4 @@
-# Undangan Digital Feby & Jhon
+# Undangan Digital Feby & Jerry
 
 Starter website undangan pernikahan responsif dengan tema plum/maroon, blush pink, dan olive green.
 
