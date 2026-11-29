@@ -36,3 +36,6 @@ Folder ini dapat diunggah ke repository GitHub dan dipublikasikan melalui GitHub
 - Ingin lagu sendiri? Simpan file di `music/lagu.mp3`. Jika tidak ada, dipakai musik romantis bawaan (dibuat oleh browser).
 - Efek: kelopak bunga jatuh, burst kelopak saat undangan dibuka, nama berkilau emas, Ken Burns pada foto hero, reveal saat scroll, progress bar, bintang berkelip.
 - Pastikan lagu yang dipakai bebas hak cipta atau Anda punya izin penggunaannya.
+
+### Lagu
+Simpan lagu pilihan (misalnya "Janji Suci") sebagai `music/lagu.mp3`; otomatis diputar saat undangan dibuka. Gunakan hanya file yang Anda punya izin pakainya.

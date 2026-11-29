@@ -130,4 +130,37 @@ const bar_ = document.createElement('div'); bar_.className = 'progress'; documen
 addEventListener('scroll', () => { bar_.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`; }, { passive: true });
 const sec = $('#seconds');
 setInterval(() => { sec.classList.remove('tick'); void sec.offsetWidth; sec.classList.add('tick'); }, 1000);
+
+/* ================= ORNAMEN SUDUT ================= */
+const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g fill='none' stroke='#e9c98a' stroke-width='1.6' stroke-linecap='round'><path d='M0 12C70 12 118 46 134 104S168 174 200 186'/><path d='M0 40C40 42 72 64 82 98'/></g><g fill='#c9a0a8' opacity='.75'><ellipse cx='100' cy='60' rx='12' ry='5' transform='rotate(35 100 60)'/><ellipse cx='150' cy='140' rx='12' ry='5' transform='rotate(70 150 140)'/><ellipse cx='30' cy='22' rx='11' ry='4.5' transform='rotate(18 30 22)'/></g><g fill='#e9a9b6'><circle cx='134' cy='104' r='9'/><circle cx='82' cy='98' r='7'/><circle cx='60' cy='38' r='6'/></g><g fill='#e9c98a'><circle cx='134' cy='104' r='3'/><circle cx='82' cy='98' r='2.5'/><circle cx='60' cy='38' r='2'/></g></svg>`;
+document.documentElement.style.setProperty('--orn', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+['tl', 'tr', 'bl', 'br'].forEach(p => { const d = document.createElement('div'); d.className = 'orn ' + p; document.body.appendChild(d); });
+
+/* ================= NAVIGASI BAWAH ================= */
+['.couple-section', '.gallery-section', '.rsvp-section'].forEach((s, i) => { const e = $(s); if (e) e.id = ['mempelai', 'galeri', 'rsvp'][i]; });
+const nav = document.createElement('nav'); nav.className = 'bnav hidden';
+nav.innerHTML = [['home','⌂','Home'],['mempelai','♥','Mempelai'],['event','✦','Acara'],['galeri','❀','Galeri'],['rsvp','✉','RSVP']]
+  .map(([id, ic, t]) => `<a href="#${id}"><b>${ic}</b>${t}</a>`).join('');
+document.body.appendChild(nav);
+addEventListener('scroll', () => {
+  let cur = 'home'; ['home','mempelai','event','galeri','rsvp'].forEach(id => { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top < innerHeight * .5) cur = id; });
+  $$('.bnav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+}, { passive: true });
+
+/* ================= PINTU PEMBUKA ================= */
+window.revealInvitation = go => {
+  const show = () => { go(); nav.classList.remove('hidden'); };
+  if (RM) return show();
+  const d = document.createElement('div'); d.className = 'gate';
+  d.innerHTML = '<i></i><i></i><b>F<span>&</span>J</b>'; document.body.appendChild(d);
+  setTimeout(() => { show(); d.classList.add('open'); }, 750);
+  setTimeout(() => d.remove(), 2700);
+};
+
+/* ================= TOMBOL KALENDER ================= */
+const fmt = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+const st = new Date(weddingData.dateISO), en = new Date(+st + 3 * 36e5), ml = $('#mapLink');
+if (ml) { const a = document.createElement('a'); a.className = 'cal-btn'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Simpan ke Kalender ＋';
+  a.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(`The Wedding of ${weddingData.bride} & ${weddingData.groom}`) + `&dates=${fmt(st)}/${fmt(en)}&location=` + encodeURIComponent(weddingData.location);
+  ml.after(document.createElement('br'), a); }
 })();

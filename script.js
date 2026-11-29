@@ -38,9 +38,12 @@ const mapsQuery = encodeURIComponent(weddingData.location);
 document.getElementById("mapLink").href = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
 
 document.getElementById("openInvitation").addEventListener("click", () => {
-  document.getElementById("intro").classList.add("hidden");
-  document.getElementById("invitation").classList.remove("hidden");
-  window.scrollTo({top: 0, behavior: "instant"});
+  const go = () => {
+    document.getElementById("intro").classList.add("hidden");
+    document.getElementById("invitation").classList.remove("hidden");
+    window.scrollTo({top: 0, behavior: "instant"});
+  };
+  window.revealInvitation ? window.revealInvitation(go) : go();
 });
 
 // Countdown
