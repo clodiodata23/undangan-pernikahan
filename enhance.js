@@ -62,17 +62,33 @@ function synthOff() {
   master.gain.setTargetAtTime(0, ctx.currentTime, .4);
   setTimeout(() => { if (!playing && ctx) { clearInterval(timer); timer = null; ctx.close(); ctx = null; } }, 2200);
 }
+const YT_ID = 'TYfseiejU2s';                              // musik latar dari formulir
+let yt, ytReady = false, ytState = -1, gen = 0;
+(function loadYT() {
+  const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+  window.onYouTubeIframeAPIReady = () => {
+    const d = document.createElement('div'); d.id = 'ytp'; d.style.cssText = 'position:fixed;left:-9999px;top:0;width:200px;height:200px';
+    document.body.appendChild(d);
+    yt = new YT.Player('ytp', { videoId: YT_ID, playerVars: { loop: 1, playlist: YT_ID, playsinline: 1, controls: 0 },
+      events: { onReady: () => { ytReady = true; }, onStateChange: e => { ytState = e.data; }, onError: () => { ytReady = false; } } });
+  };
+})();
 async function play() {
-  playing = true; ui();
-  if (mode !== 'file') { if (!ctx) setup(); ctx.resume(); }          // buka audio di dalam gesture klik
-  if (mode !== 'synth') {
+  const my = ++gen; playing = true; ui();
+  if (mode !== 'file') { if (!ctx) setup(); ctx.resume(); }          // siapkan audio dalam gesture klik
+  if (mode === '' || mode === 'file') {                              // 1) file music/lagu.mp3
     audio = audio || Object.assign(new Audio(FILE), { loop: true, volume: .7 });
     try { await audio.play(); mode = 'file'; if (ctx) { ctx.close(); ctx = null; } if (!playing) audio.pause(); return; }
-    catch (e) { if (e.name === 'NotAllowedError') return; mode = 'synth'; }
+    catch (e) { if (e.name === 'NotAllowedError') return; mode = 'nofile'; }
+  }
+  if (mode !== 'synth' && ytReady) {                                 // 2) YouTube; jika gagal -> 3) musik bawaan
+    mode = 'yt'; yt.setVolume(70); yt.playVideo();
+    setTimeout(() => { if (gen === my && playing && ytState !== 1 && ytState !== 3) { yt.pauseVideo(); mode = 'synth'; synthOn(); } }, 2800);
+    return;
   }
   if (playing) synthOn();
 }
-function stop() { playing = false; ui(); mode === 'file' ? audio.pause() : synthOff(); }
+function stop() { playing = false; ui(); mode === 'file' ? audio.pause() : mode === 'yt' ? yt.pauseVideo() : synthOff(); }
 
 const btn = document.createElement('button');
 btn.className = 'music-btn'; btn.setAttribute('aria-label', 'Putar atau jeda musik');
@@ -176,8 +192,9 @@ function unlock(e) {
   if (!playing) play();
 }
 (async function autoStart() {
-  await play(); await new Promise(r => setTimeout(r, 300));
-  if (mode === 'file' ? !audio.paused : (ctx && ctx.state === 'running')) return;
+  await play(); await new Promise(r => setTimeout(r, mode === 'yt' ? 1800 : 300));
+  if (mode === 'file' ? !audio.paused : mode === 'yt' ? ytState === 1 : (ctx && ctx.state === 'running')) return;
+  if (mode === 'yt') yt.pauseVideo();
   playing = false; ui(); clearInterval(timer); timer = null; if (ctx) { ctx.close(); ctx = null; }
   EV.forEach(n => addEventListener(n, unlock, true));
 })();

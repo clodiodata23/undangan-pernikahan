@@ -4,14 +4,15 @@
 const weddingData = {
   bride: "Feby",
   groom: "Jerry",
-  brideFull: "Feby [Nama Belakang]",
-  groomFull: "Jerry [Nama Belakang]",
-  brideParents: "Bapak [Nama Ayah] & Ibu [Nama Ibu]",
-  groomParents: "Bapak [Nama Ayah] & Ibu [Nama Ibu]",
+  brideFull: "Feby Rumailay",
+  groomFull: "Wilkhelman Y Rompah",
+  brideParents: "Bapak Yohanis Rumailay & Ibu Elsye Hetharie",
+  groomParents: "Bapak Alfianus Rompah & Ibu Deti Datu Bakka",
   dateLabel: "Rabu, 17 Februari 2027",
   // Waktu WIT (UTC+9)
-  dateISO: "2027-02-17T19:00:00+09:00",
-  location: "Jalan Wolter Monginsidi, Lateri 1, Kota Ambon, Maluku",
+  dateISO: "2027-02-17T10:00:00+09:00",
+  location: "GMS Masohi, Jl. Geser No. 7, Namaelo, Kec. Kota Masohi, Kabupaten Maluku Tengah, Maluku",
+  mapUrl: "https://maps.app.goo.gl/5AXbygaoDnNiTaEs9?g_st=ac",
   // Isi nomor WhatsApp dengan kode negara, tanpa tanda + atau spasi.
   // Contoh format: 62812xxxxxxxx
   whatsappNumber: "",
@@ -35,7 +36,7 @@ Object.entries(textTargets).forEach(([id, value]) => {
 });
 
 const mapsQuery = encodeURIComponent(weddingData.location);
-document.getElementById("mapLink").href = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+document.getElementById("mapLink").href = weddingData.mapUrl || `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
 
 document.getElementById("openInvitation").addEventListener("click", () => {
   const go = () => {

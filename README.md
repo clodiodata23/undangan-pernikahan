@@ -1,4 +1,4 @@
-# Undangan Digital Feby & Jerry
+# Undangan Digital Feby & Jhon
 
 Starter website undangan pernikahan responsif dengan tema plum/maroon, blush pink, dan olive green.
 
@@ -39,3 +39,6 @@ Folder ini dapat diunggah ke repository GitHub dan dipublikasikan melalui GitHub
 
 ### Lagu
 Simpan lagu pilihan (misalnya "Janji Suci") sebagai `music/lagu.mp3`; otomatis diputar saat undangan dibuka. Gunakan hanya file yang Anda punya izin pakainya.
+
+### Data & musik
+Data mempelai dan acara ada di `script.js` (weddingData) dan `index.html`. Musik: `music/lagu.mp3` (jika ada) → YouTube (ID di `YT_ID`, enhance.js) → musik piano bawaan.

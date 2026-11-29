@@ -102,3 +102,6 @@
 
 @keyframes rip{to{transform:scale(14);opacity:0}}
 .ripple{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid #e9c98a;pointer-events:none;z-index:90;animation:rip .9s ease-out forwards}
+
+.born{display:block;margin:2px 0 8px;font-size:11px;letter-spacing:.6px;opacity:.7}
+.dress{margin-top:10px;font-size:13px}.dress b{color:#8a3f5a;letter-spacing:.5px}
