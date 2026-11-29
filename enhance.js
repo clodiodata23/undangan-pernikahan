@@ -68,14 +68,14 @@ async function play() {
   if (mode !== 'synth') {
     audio = audio || Object.assign(new Audio(FILE), { loop: true, volume: .7 });
     try { await audio.play(); mode = 'file'; if (ctx) { ctx.close(); ctx = null; } if (!playing) audio.pause(); return; }
-    catch (e) { mode = 'synth'; }
+    catch (e) { if (e.name === 'NotAllowedError') return; mode = 'synth'; }
   }
   if (playing) synthOn();
 }
 function stop() { playing = false; ui(); mode === 'file' ? audio.pause() : synthOff(); }
 
 const btn = document.createElement('button');
-btn.className = 'music-btn hidden'; btn.setAttribute('aria-label', 'Putar atau jeda musik');
+btn.className = 'music-btn'; btn.setAttribute('aria-label', 'Putar atau jeda musik');
 btn.innerHTML = '<span class="disc">♪</span><span class="eq"><i></i><i></i><i></i><i></i></span>';
 document.body.appendChild(btn);
 const ui = () => btn.classList.toggle('on', playing);
@@ -114,7 +114,7 @@ if (!RM) {
 const burst = (n) => { if (!RM) for (let i = 0; i < n; i++) P.push(mk(innerWidth / 2, innerHeight / 2, 1)); };
 
 /* ================= TOMBOL BUKA UNDANGAN ================= */
-$('#openInvitation').addEventListener('click', () => { btn.classList.remove('hidden'); burst(80); play(); });
+$('#openInvitation').addEventListener('click', () => { burst(80); if (!playing) play(); });
 
 /* ================= REVEAL SAAT SCROLL ================= */
 if (!RM) {
@@ -163,4 +163,23 @@ const st = new Date(weddingData.dateISO), en = new Date(+st + 3 * 36e5), ml = $(
 if (ml) { const a = document.createElement('a'); a.className = 'cal-btn'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Simpan ke Kalender ＋';
   a.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(`The Wedding of ${weddingData.bride} & ${weddingData.groom}`) + `&dates=${fmt(st)}/${fmt(en)}&location=` + encodeURIComponent(weddingData.location);
   ml.after(document.createElement('br'), a); }
+
+/* ================= MUSIK LANGSUNG SAAT WEB DIBUKA =================
+   Coba putar otomatis. Jika browser memblokir (aturan Chrome/Safari), musik mulai
+   pada sentuhan/klik pertama di mana saja pada halaman. */
+const EV = ['pointerdown', 'touchend', 'click', 'keydown'];
+let hint;
+function unlock(e) {
+  if (e.target.closest && e.target.closest('.music-btn')) return;
+  EV.forEach(n => removeEventListener(n, unlock, true));
+  if (hint) hint.remove();
+  if (!playing) play();
+}
+(async function autoStart() {
+  await play(); await new Promise(r => setTimeout(r, 300));
+  if (mode === 'file' ? !audio.paused : (ctx && ctx.state === 'running')) return;
+  playing = false; ui(); clearInterval(timer); timer = null; if (ctx) { ctx.close(); ctx = null; }
+  EV.forEach(n => addEventListener(n, unlock, true));
+  hint = document.createElement('div'); hint.className = 'music-hint'; hint.textContent = '♪ Ketuk layar untuk memutar musik'; document.body.appendChild(hint);
+})();
 })();
