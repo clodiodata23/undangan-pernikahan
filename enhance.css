@@ -99,3 +99,6 @@
 
 @keyframes hint{50%{opacity:.35}}
 .music-hint{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:60;font-size:10px;letter-spacing:1.5px;color:#e9c98a;pointer-events:none;white-space:nowrap;animation:hint 2s ease-in-out infinite}
+
+@keyframes rip{to{transform:scale(14);opacity:0}}
+.ripple{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid #e9c98a;pointer-events:none;z-index:90;animation:rip .9s ease-out forwards}

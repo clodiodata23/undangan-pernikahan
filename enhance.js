@@ -180,6 +180,16 @@ function unlock(e) {
   if (mode === 'file' ? !audio.paused : (ctx && ctx.state === 'running')) return;
   playing = false; ui(); clearInterval(timer); timer = null; if (ctx) { ctx.close(); ctx = null; }
   EV.forEach(n => addEventListener(n, unlock, true));
-  hint = document.createElement('div'); hint.className = 'music-hint'; hint.textContent = '♪ Ketuk layar untuk memutar musik'; document.body.appendChild(hint);
 })();
+
+/* ================= KETUK DI MANA SAJA UNTUK MEMBUKA ================= */
+const intro = $('#intro'), openBtn = $('#openInvitation');
+const tap = document.createElement('div'); tap.className = 'music-hint'; tap.textContent = '✦ Ketuk di mana saja untuk membuka undangan ♪'; intro.appendChild(tap);
+intro.style.cursor = 'pointer';
+intro.addEventListener('pointerdown', e => {
+  const r = document.createElement('span'); r.className = 'ripple'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+  document.body.appendChild(r); setTimeout(() => r.remove(), 900);
+});
+intro.addEventListener('click', e => { if (!e.target.closest('#openInvitation') && !openBtn.dataset.done) { openBtn.dataset.done = 1; openBtn.click(); } });
+openBtn.addEventListener('click', () => { openBtn.dataset.done = 1; });
 })();
