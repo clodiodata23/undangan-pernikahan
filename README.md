@@ -30,3 +30,9 @@ Link dapat dibagikan dengan parameter nama tamu:
 
 ## Publikasi
 Folder ini dapat diunggah ke repository GitHub dan dipublikasikan melalui GitHub Pages.
+
+## Musik & animasi (enhance.css + enhance.js)
+- Musik latar otomatis menyala saat tamu menekan **Buka Undangan**; tombol musik ada di pojok kanan bawah.
+- Ingin lagu sendiri? Simpan file di `music/lagu.mp3`. Jika tidak ada, dipakai musik romantis bawaan (dibuat oleh browser).
+- Efek: kelopak bunga jatuh, burst kelopak saat undangan dibuka, nama berkilau emas, Ken Burns pada foto hero, reveal saat scroll, progress bar, bintang berkelip.
+- Pastikan lagu yang dipakai bebas hak cipta atau Anda punya izin penggunaannya.

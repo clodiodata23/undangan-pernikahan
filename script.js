@@ -73,6 +73,6 @@ document.getElementById("rsvpForm").addEventListener("submit", (event) => {
   const name = document.getElementById("rsvpName").value.trim();
   const status = document.getElementById("rsvpStatus").value;
   const message = document.getElementById("rsvpMessage").value.trim();
-  const body = `Konfirmasi Undangan Feby & Jerrt%0A nama: ${encodeURIComponent(name)}%0A Kehadiran: ${encodeURIComponent(status)}%0A Ucapan: ${encodeURIComponent(message)}`;
+  const body = `Konfirmasi Undangan Feby %26 Jerry%0ANama: ${encodeURIComponent(name)}%0AKehadiran: ${encodeURIComponent(status)}%0AUcapan: ${encodeURIComponent(message)}`;
   window.open(`https://wa.me/${weddingData.whatsappNumber}?text=${body}`, "_blank");
 });
